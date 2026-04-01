@@ -39,12 +39,16 @@ class MoshTransport {
 
   int _lastRecvOldNum = 0;
   int _lastRecvNewNum = 0;
+  int _throwawayNum = 0;
 
   /// The oldNum from the most recently received diff.
   int get lastRecvOldNum => _lastRecvOldNum;
 
   /// The newNum from the most recently received diff.
   int get lastRecvNewNum => _lastRecvNewNum;
+
+  /// States below this number are no longer referenced by the server.
+  int get throwawayNum => _throwawayNum;
 
   // Crypto.
   int _seqOut = 0;
@@ -198,6 +202,9 @@ class MoshTransport {
 
     _lastRecvOldNum = ti.oldNum;
     _lastRecvNewNum = ti.newNum;
+    if (ti.throwawayNum > _throwawayNum) {
+      _throwawayNum = ti.throwawayNum;
+    }
     return ti.diff;
   }
 
